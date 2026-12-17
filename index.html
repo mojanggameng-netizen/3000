@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Шинэ жилийн мэнд 2027!</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2a4a 0%, #090d1a 70%, #04060d 100%);
+      color: #fff;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      user-select: none;
+      padding: 50px 16px;
+    }
+
+    /* Дээд талын анивчсан баярын гэрэл */
+    .lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 10px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .light {
+      width: 14px;
+      height: 22px;
+      border-radius: 50%;
+      margin-top: -4px;
+      animation: glow 1.5s infinite alternate;
+    }
+
+    .light:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 0 15px #ff4d4d; animation-delay: 0s; }
+    .light:nth-child(4n+2) { background: #ffd700; box-shadow: 0 0 15px #ffd700; animation-delay: 0.4s; }
+    .light:nth-child(4n+3) { background: #38bdf8; box-shadow: 0 0 15px #38bdf8; animation-delay: 0.8s; }
+    .light:nth-child(4n+4) { background: #4ade80; box-shadow: 0 0 15px #4ade80; animation-delay: 1.2s; }
+
+    @keyframes glow {
+      from { opacity: 0.45; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1.15); }
+    }
+
+    /* Canvas (Цас ба салют) */
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Хөвөгч хүслийн бамбар / дэнлүү */
+    .wish-sky {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .floating-lantern {
+      position: fixed;
+      bottom: -90px;
+      max-width: 240px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(255, 215, 0, 0.28), rgba(245, 158, 11, 0.22));
+      border: 1px solid rgba(255, 215, 0, 0.75);
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.45), inset 0 0 14px rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      color: #fffbeb;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.35;
+      text-align: center;
+      word-break: break-word;
+      transform: translateX(-50%);
+      animation: floatUpLantern var(--dur, 7.5s) ease-in forwards;
+    }
+
+    .floating-lantern::after {
+      content: "🔥";
+      display: block;
+      margin-top: 4px;
+      font-size: 0.95rem;
+      filter: drop-shadow(0 0 8px #ff9800);
+    }
+
+    @keyframes floatUpLantern {
+      0% {
+        bottom: -90px;
+        opacity: 0;
+        transform: translateX(-50%) scale(0.85);
+      }
+      12% {
+        opacity: 1;
+        transform: translateX(calc(-50% + var(--sway, 18px))) scale(1);
+      }
+      50% {
+        transform: translateX(calc(-50% - var(--sway, 18px))) scale(1.03);
+      }
+      85% {
+        opacity: 0.95;
+      }
+      100% {
+        bottom: 108vh;
+        opacity: 0;
+        transform: translateX(calc(-50% + var(--sway, 18px))) scale(0.92);
+      }
+    }
+
+    /* Гол карт */
+    .card {
+      position: relative;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 0, 0.25);
+      border-radius: 24px;
+      padding: 32px 28px;
+      max-width: 820px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Цэс (Tabs) */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 15px;
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #ffd700;
+      color: #0f172a;
+      border-color: #ffd700;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.35);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      color: #ffd700;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+    }
+
+    /* Тоолох цаг */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .time-box {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 8px;
+    }
+
+    .time-box span {
+      display: block;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    .time-box small {
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+
+    /* Товчнууд */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .btn-firework {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+    }
+
+    .btn-snow {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-speed {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .btn-send {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    /* Дотор талын цэсүүд */
+    .santa-box, .gift-box, .store-box, .movie-box, .wish-box, .lantern-box {
+      text-align: left;
+    }
+
+    .santa-box h2, .gift-box h2, .store-box h2, .movie-box h2, .wish-box h2, .lantern-box h2 {
+      text-align: center;
+      color: #ffd700;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+    }
+
+    .santa-form, .wish-form-grid, .lantern-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .wish-form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .lantern-form {
+      grid-template-columns: 1fr auto;
+    }
+
+    @media (max-width: 580px) {
+      .santa-form, .wish-form-grid, .lantern-form {
+        grid-template-columns: 1fr;
+      }
+      .countdown {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .santa-field, select, textarea {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      user-select: text;
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .santa-field:focus, select:focus, textarea:focus {
+      border-color: #38bdf8;
+    }
+
+    .santa-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      min-height: 28px;
+    }
+
+    .santa-chip {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .santa-chip button {
+      background: transparent;
+      color: #f87171;
+      padding: 0 2px;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .santa-result {
+      margin-top: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .santa-pair {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+    }
+
+    .santa-phone {
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+
+    /* Бэлгийн санаа & Төсөв тооцоолуур */
+    .gift-filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .gift-filters {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gift-list, .store-list, .movie-list, .wish-list {
+      display: grid;
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .gift-list {
+      margin-bottom: 18px;
+    }
+
+    .gift-item {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gift-info b {
+      color: #f8fafc;
+      font-size: 0.98rem;
+      display: block;
+    }
+
+    .gift-info small {
+      color: #94a3b8;
+      font-size: 0.82rem;
+    }
+
+    .gift-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .gift-price {
+      color: #4ade80;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .btn-pick {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .btn-pick.picked {
+      background: #22c55e;
+      color: #fff;
+    }
+
+    .budget-summary {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .budget-total {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffd700;
+    }
+
+    .picked-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .picked-tag {
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Дэлгүүрүүд, Кино & Мэндчилгээ */
+    .store-search, .movie-controls, .wish-search-row {
+      margin-bottom: 14px;
+    }
+
+    .movie-controls, .wish-search-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .movie-controls, .wish-search-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .store-card, .movie-card, .wish-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .store-name, .movie-title {
+      color: #ffd700;
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .store-loc, .movie-genre {
+      color: #38bdf8;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .store-desc, .movie-desc, .wish-body {
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .store-meta, .wish-top {
+      color: #94a3b8;
+      font-size: 0.82rem;
+    }
+
+    .wish-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
+
+    .wish-note {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .picked-movie-box {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.16), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .picked-movie-box.show {
+      display: block;
+    }
+
+    .picked-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ffd700;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .quick-wishes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quick-wish-btn {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      background: rgba(255, 215, 0, 0.14);
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      color: #fde68a;
+    }
+  </style>
+</head>
+<body>
+  <div class="lights" id="lights"></div>
+  <canvas id="canvas"></canvas>
+  <div class="wish-sky" id="wishSky"></div>
+
+  <div class="card">
+    <!-- Цэс -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('home', this)">🎄 Тоолох цаг</button>
+      <button type="button" class="tab-btn" onclick="switchTab('santa', this)">🎅 Нууц Санта</button>
+      <button type="button" class="tab-btn" onclick="switchTab('gifts', this)">🎁 Бэлгийн санаа</button>
+      <button type="button" class="tab-btn" onclick="switchTab('stores', this)">🏬 Дэлгүүрүүд</button>
+      <button type="button" class="tab-btn" onclick="switchTab('movies', this)">🎬 Кино</button>
+      <button type="button" class="tab-btn" onclick="switchTab('wishes', this)">📱 Мэндчилгээ</button>
+      <button type="button" class="tab-btn" onclick="switchTab('lanterns', this)">🎇 Хүсэл</button>
+    </div>
+
+    <!-- Таб 1: Тоолох цаг -->
+    <div id="tab-home" class="tab-panel active">
+      <h1>Шинэ жилийн мэнд! 🎄</h1>
+      <p class="subtitle">2027 он гарахад үлдсэн хугацаа:</p>
+
+      <div class="countdown">
+        <div class="time-box"><span id="days">00</span><small>Өдөр</small></div>
+        <div class="time-box"><span id="hours">00</span><small>Цаг</small></div>
+        <div class="time-box"><span id="minutes">00</span><small>Минут</small></div>
+        <div class="time-box"><span id="seconds">00</span><small>Секунд</small></div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn-firework" id="fireworkBtn">🎆 Салют буудуулах</button>
+        <button type="button" class="btn-snow" id="toggleSnowBtn">❄️ Цас: Асаалттай</button>
+        <button type="button" class="btn-speed" id="snowIntensityBtn">Эрчим: Дунд</button>
+      </div>
+      <p class="hint">Дэлгэцийн аль ч хэсэгт дарахад тэр газарт салют буудна!</p>
+    </div>
+
+    <!-- Таб 2: Нууц Санта -->
+    <div id="tab-santa" class="tab-panel santa-box">
+      <h2>🎅 Нууц Санта сугалаа</h2>
+
+      <div class="santa-form">
+        <input type="text" id="santaNameInput" class="santa-field" placeholder="Нэр (жнь: Болд)" />
+        <input type="tel" id="santaPhoneInput" class="santa-field" maxlength="8" placeholder="8 оронтой дугаар (жнь: 99112233)" />
+        <button type="button" class="btn-speed" onclick="addSantaPerson()">+ Нэмэх</button>
+      </div>
+
+      <div class="santa-chips" id="santaChips"></div>
+
+      <div class="controls">
+        <button type="button" class="btn-firework" onclick="drawSecretSanta()">🎁 Сугалаа татах</button>
+        <button type="button" class="btn-snow" onclick="clearSecretSanta()">Цэвэрлэх</button>
+      </div>
+
+      <div class="santa-result" id="santaResult"></div>
+    </div>
+
+    <!-- Таб 3: Бэлгийн санаа & төсөв тооцоолуур -->
+    <div id="tab-gifts" class="tab-panel gift-box">
+      <h2>🎁 Бэлгийн санаа & Төсөв тооцоолуур</h2>
+
+      <div class="gift-filters">
+        <select id="giftRecipient" onchange="renderGifts()">
+          <option value="all">Хэнд: Бүгд</option>
+          <option value="Найз">Найзад</option>
+          <option value="Аав">Аавд</option>
+          <option value="Ээж">Ээжид</option>
+          <option value="Хүүхэд">Хүүхдэд</option>
+        </select>
+
+        <select id="giftBudget" onchange="renderGifts()">
+          <option value="all">Төсөв: Бүх үнэ</option>
+          <option value="50000">50,000₮ хүртэл</option>
+          <option value="100000">100,000₮ хүртэл</option>
+          <option value="above100000">100,000₮-өөс дээш</option>
+        </select>
+      </div>
+
+      <div class="gift-list" id="giftList"></div>
+
+      <div class="budget-summary">
+        <div class="budget-top">
+          <span class="budget-total" id="budgetTotal">Нийт төсөв: 0₮</span>
+          <button type="button" class="btn-snow" style="padding:7px 12px; font-size:0.82rem;" onclick="clearPickedGifts()">Сонголтыг цэвэрлэх</button>
+        </div>
+        <div class="picked-tags" id="pickedGifts">Сонгосон бэлэг одоогоор алга байна. Бэлгийн хажууд "Сонгох" дарж төсвөө бодоорой.</div>
+      </div>
+    </div>
+
+    <!-- Таб 4: Улаанбаатарын шинэ жилийн дэлгүүрүүд -->
+    <div id="tab-stores" class="tab-panel store-box">
+      <h2>🏬 Улаанбаатар хотод шинэ жилийн зүйлс зарж буй газрууд</h2>
+
+      <div class="store-search">
+        <input
+          type="text"
+          id="storeSearchInput"
+          class="santa-field"
+          oninput="renderStores()"
+          placeholder="Дүүрэг, нэр эсвэл бараагаар хайх (жнь: Хан-Уул, гацуур, бэлэг)..."
+        />
+      </div>
+
+      <div class="store-list" id="storeList"></div>
+    </div>
+
+    <!-- Таб 5: Шинэ жилийн киноны санал -->
+    <div id="tab-movies" class="tab-panel movie-box">
+      <h2>🎬 Шинэ жилээр үзэх киноны санал</h2>
+
+      <div class="movie-controls">
+        <select id="movieCategory" onchange="renderMovies()">
+          <option value="all">Төрөл: Бүх кино</option>
+          <option value="family">Гэр бүлийн / Хүүхэлдэй</option>
+          <option value="comedy">Инээдмийн</option>
+          <option value="romance">Романтик / Дулаан</option>
+          <option value="newyear">Он солигдох шөнө</option>
+        </select>
+        <button type="button" class="btn-firework" onclick="pickRandomMovie()">🎲 Санамсаргүй кино сонгох</button>
+      </div>
+
+      <div class="picked-movie-box" id="pickedMovieBox">
+        <div class="picked-label">✨ Өнөө оройн санал болгох кино</div>
+        <div class="movie-title" id="pickedMovieTitle"></div>
+        <div class="movie-genre" id="pickedMovieGenre"></div>
+        <div class="movie-desc" id="pickedMovieDesc"></div>
+      </div>
+
+      <div class="movie-list" id="movieList"></div>
+    </div>
+
+    <!-- Таб 6: Утасны дугаараар мэндчилгээ илгээх & хайх -->
+    <div id="tab-wishes" class="tab-panel wish-box">
+      <h2>📱 Утасны дугаараар мэндчилгээ үлдээх & хайх</h2>
+
+      <div class="wish-note" id="cloudStatusNote">
+        🌐 Онлайнаар бусад хүмүүстэй хамт хуваалцаж хадгалахын тулд <b>Supabase</b> (эсвэл Firebase) холбоос тохируулна. Онлайн сан тохируулаагүй үед энэ сесс дотор санах ойд түр хадгалагдана (`localStorage` ашиглаагүй).
+      </div>
+
+      <div class="wish-form-grid">
+        <input type="tel" id="wishTargetPhone" class="santa-field" maxlength="8" placeholder="Хүлээн авах 8 оронтой дугаар (жнь: 99112233)" />
+        <input type="text" id="wishSender" class="santa-field" maxlength="30" placeholder="Таны нэр (эсвэл Нууц Санта)" />
+      </div>
+
+      <textarea id="wishMessage" maxlength="300" placeholder="Шинэ жилийн мэндчилгээгээ энд бичээрэй..."></textarea>
+
+      <div class="controls" style="margin-bottom: 14px;">
+        <button type="button" class="btn-send" onclick="submitWish()">💌 Мэндчилгээ илгээх</button>
+      </div>
+
+      <div class="wish-search-row">
+        <input type="tel" id="wishSearchPhone" class="santa-field" maxlength="8" placeholder="8 оронтой дугаараар хайх (жнь: 99112233)" />
+        <button type="button" class="btn-speed" onclick="searchWishesByPhone()">🔍 Хайх</button>
+      </div>
+
+      <div class="wish-list" id="wishList">
+        <div style="text-align:center; color:#94a3b8; padding:14px;">8 оронтой дугаараа оруулж "Хайх" дарна уу.</div>
+      </div>
+    </div>
+
+    <!-- Таб 7: 2027 оны Хүслийн бамбар / Хөвөгч хүсэл -->
+    <div id="tab-lanterns" class="tab-panel lantern-box">
+      <h2>🎇 2027 оны Хүслийн бамбар</h2>
+      <p class="hint" style="margin-top:0; margin-bottom:14px; text-align:center;">
+        Хүслээ бичээд хөөргөхөд дэлгэц дээгүүр гэрэлт бамбар болон хөвж, тэнгэрт салюттай хослон гэрэлтэнэ (файл болон storage шаардахгүй).
+      </p>
+
+      <div class="lantern-form">
+        <input
+          type="text"
+          id="lanternInput"
+          class="santa-field"
+          maxlength="90"
+          placeholder="2027 ондоо зориулсан хүслээ бичнэ үү..."
+          onkeydown="if(event.key==='Enter') launchWishLantern()"
+        />
+        <button type="button" class="btn-firework" onclick="launchWishLantern()">🎇 Хөөргөх</button>
+      </div>
+
+      <div class="quick-wishes">
+        <button type="button" class="quick-wish-btn" onclick="launchPresetLantern('2027 он эрүүл энх, амар амгалан байх болтугай ✨')">✨ Эрүүл энх, амар амгалан</button>
+        <button type="button" class="quick-wish-btn" onclick="launchPresetLantern('Гэр бүл, найз нөхөд минь үргэлж инээмсэглэж байг 💛')">💛 Гэр бүл, найзууд</button>
+        <button type="button" class="quick-wish-btn" onclick="launchPresetLantern('Зорьсон бүх зорилго маань 2027 онд бүтэх болтугай 🚀')">🚀 Зорилго бүтэх болтугай</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Дээд талын гэрэл үүсгэх
+    const lightsContainer = document.getElementById('lights');
+    for (let i = 0; i < 24; i++) {
+      const bulb = document.createElement('div');
+      bulb.className = 'light';
+      lightsContainer.appendChild(bulb);
+    }
+
+    // 2027 оны тоолох цаг
+    const targetDate = new Date('January 1, 2027 00:00:00').getTime();
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+      if (diff <= 0) {
+        document.querySelector('.subtitle').textContent = '2027 оны мэнд хүргэе! 🎉';
+        return;
+      }
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('days').textContent = String(d).padStart(2, '0');
+      document.getElementById('hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // Canvas тохиргоо (Цас + Салют)
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Цасны тохиргоо
+    let snowEnabled = true;
+    const levels = [
+      { name: 'Зөөлөн', count: 60, speed: 0.7 },
+      { name: 'Дунд', count: 140, speed: 1.4 },
+      { name: 'Хүчтэй', count: 260, speed: 2.6 }
+    ];
+    let currentLevel = 1;
+    let snowflakes = [];
+
+    function createSnowflakes() {
+      snowflakes = [];
+      const { count, speed } = levels[currentLevel];
+      for (let i = 0; i < count; i++) {
+        snowflakes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 3 + 1,
+          dy: (Math.random() * 1.2 + 0.4) * speed,
+          dx: (Math.random() - 0.5) * 0.8
+        });
+      }
+    }
+    createSnowflakes();
+
+    // Салютын оч
+    let particles = [];
+    const colors = ['#ff4d4d', '#ffd700', '#38bdf8', '#4ade80', '#e879f9', '#fb923c'];
+
+    function launchFirework(x, y) {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 45; i++) {
+        const angle = (Math.PI * 2 * i) / 45 + Math.random() * 0.2;
+        const speed = Math.random() * 4.5 + 1.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color
+        });
+      }
+    }
+
+    // Дэлгэц дээр дарахад салют буудах
+    window.addEventListener('click', (e) => {
+      if (!e.target.closest('button, input, select, textarea, .santa-box, .gift-box, .store-box, .movie-box, .wish-box, .lantern-box')) {
+        launchFirework(e.clientX, e.clientY);
+      }
+    });
+
+    // Товчнуудын үйлдэл
+    document.getElementById('fireworkBtn').addEventListener('click', () => {
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          launchFirework(
+            Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
+            Math.random() * canvas.height * 0.45 + 60
+          );
+        }, i * 250);
+      }
+    });
+
+    document.getElementById('toggleSnowBtn').addEventListener('click', (e) => {
+      snowEnabled = !snowEnabled;
+      e.target.textContent = `❄️ Цас: ${snowEnabled ? 'Асаалттай' : 'Унтарсан'}`;
+    });
+
+    document.getElementById('snowIntensityBtn').addEventListener('click', (e) => {
+      currentLevel = (currentLevel + 1) % levels.length;
+      e.target.textContent = `Эрчим: ${levels[currentLevel].name}`;
+      createSnowflakes();
+    });
+
+    // Анимэйшн давталт
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (snowEnabled) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        for (const f of snowflakes) {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          f.y += f.dy;
+          f.x += f.dx;
+          if (f.y > canvas.height) {
+            f.y = -5;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width) f.x = 0;
+          if (f.x < 0) f.x = canvas.width;
+        }
+        ctx.fill();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.alpha -= 0.015;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Цэс солих
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // Нууц Санта (Нэр + Монгол 8 оронтой утасны дугаар)
+    let santaList = [];
+
+    function cleanMnPhone(val) {
+      return val.replace(/\D/g, '').slice(0, 8);
+    }
+
+    function isValidMnPhone(phone) {
+      return /^[6-9]\d{7}$/.test(phone);
+    }
+
+    document.getElementById('santaPhoneInput').addEventListener('input', (e) => {
+      e.target.value = cleanMnPhone(e.target.value);
+    });
+
+    function renderSantaChips() {
+      document.getElementById('santaChips').innerHTML = santaList
+        .map((p, idx) => `
+          <span class="santa-chip">
+            <span>👤 ${p.name} <span class="santa-phone">(${p.phone})</span></span>
+            <button type="button" onclick="removeSantaPerson(${idx})" title="Хасах">×</button>
+          </span>
+        `).join('');
+    }
+
+    function removeSantaPerson(idx) {
+      santaList.splice(idx, 1);
+      renderSantaChips();
+    }
+
+    function addSantaPerson() {
+      const nameEl = document.getElementById('santaNameInput');
+      const phoneEl = document.getElementById('santaPhoneInput');
+      const name = nameEl.value.trim();
+      const phone = cleanMnPhone(phoneEl.value);
+
+      if (!name) {
+        alert('Оролцогчийн нэрийг бичнэ үү!');
+        nameEl.focus();
+        return;
+      }
+      if (!isValidMnPhone(phone)) {
+        alert('Монголын 8 оронтой утасны дугаар (жишээ нь: 99112233, 88112233) зөв оруулна уу!');
+        phoneEl.focus();
+        return;
+      }
+      if (santaList.some(item => item.phone === phone)) {
+        alert(`${phone} дугаар аль хэдийн бүртгэгдсэн байна!`);
+        return;
+      }
+
+      santaList.push({ name, phone });
+      nameEl.value = '';
+      phoneEl.value = '';
+      renderSantaChips();
+    }
+
+    function clearSecretSanta() {
+      santaList = [];
+      document.getElementById('santaResult').innerHTML = '';
+      renderSantaChips();
+    }
+
+    function drawSecretSanta() {
+      if (santaList.length < 2) {
+        alert('Хамгийн багадаа 2 хүний нэр, дугаар оруулна уу!');
+        return;
+      }
+
+      let receivers = [...santaList];
+      for (let attempt = 0; attempt < 200; attempt++) {
+        for (let i = receivers.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [receivers[i], receivers[j]] = [receivers[j], receivers[i]];
+        }
+        if (santaList.every((giver, i) => giver.phone !== receivers[i].phone)) break;
+      }
+
+      if (santaList.some((giver, i) => giver.phone === receivers[i].phone)) {
+        receivers = santaList.map((_, i) => santaList[(i + 1) % santaList.length]);
+      }
+
+      document.getElementById('santaResult').innerHTML = santaList
+        .map((giver, i) => {
+          const rec = receivers[i];
+          return `
+            <div class="santa-pair">
+              <span>🎁 <b>${giver.name}</b> <span class="santa-phone">(${giver.phone})</span></span>
+              <span>→ <b>${rec.name}</b> <span class="santa-phone">(${rec.phone})</span></span>
+            </div>
+          `;
+        }).join('');
+
+      launchFirework(canvas.width * 0.25, canvas.height * 0.3);
+      setTimeout(() => launchFirework(canvas.width * 0.75, canvas.height * 0.3), 250);
+    }
+
+    // Бэлгийн санаа & төсөв тооцоолуур
+    const giftIdeas = [
+      { id: 1, name: 'Дулаан ноосон оймс & бээлийний багц', recipient: 'Найз', price: 35000 },
+      { id: 2, name: 'Шинэ жилийн уур амьсгалтай термостакан', recipient: 'Найз', price: 48000 },
+      { id: 3, name: 'Утасгүй чихэвч / Мини спикер', recipient: 'Найз', price: 95000 },
+      { id: 4, name: 'Арьс / Машины салон цэвэрлэгээний багц', recipient: 'Аав', price: 75000 },
+      { id: 5, name: 'Сонгодог ноосон зангиа эсвэл ороолт', recipient: 'Аав', price: 120000 },
+      { id: 6, name: 'Анхилуун цай & амттаны багц', recipient: 'Ээж', price: 45000 },
+      { id: 7, name: 'Гарын тос & лааны багц', recipient: 'Ээж', price: 85000 },
+      { id: 8, name: 'Зөөлөн тоглоом & баярын чихрийн уут', recipient: 'Хүүхэд', price: 40000 },
+      { id: 9, name: 'Эвлүүлдэг тоглоом / Конструктор', recipient: 'Хүүхэд', price: 90000 },
+      { id: 10, name: 'Ухаалаг цаг / Том багцын бэлэг', recipient: 'Хүүхэд', price: 145000 }
+    ];
+
+    let pickedGiftIds = [];
+
+    function formatMNT(amount) {
+      return amount.toLocaleString('mn-MN') + '₮';
+    }
+
+    function renderBudget() {
+      const total = pickedGiftIds.reduce((sum, id) => {
+        const g = giftIdeas.find(item => item.id === id);
+        return sum + (g ? g.price : 0);
+      }, 0);
+
+      document.getElementById('budgetTotal').textContent = `Нийт төсөв: ${formatMNT(total)}`;
+
+      const pickedEl = document.getElementById('pickedGifts');
+      if (pickedGiftIds.length === 0) {
+        pickedEl.innerHTML = 'Сонгосон бэлэг одоогоор алга байна. Бэлгийн хажууд "Сонгох" дарж төсвөө бодоорой.';
+        return;
+      }
+
+      pickedEl.innerHTML = pickedGiftIds.map(id => {
+        const g = giftIdeas.find(item => item.id === id);
+        return `<span class="picked-tag" onclick="toggleGiftPick(${id})" title="Дарж хасах">${g.name} (${formatMNT(g.price)}) ×</span>`;
+      }).join('');
+    }
+
+    function toggleGiftPick(id) {
+      if (pickedGiftIds.includes(id)) {
+        pickedGiftIds = pickedGiftIds.filter(item => item !== id);
+      } else {
+        pickedGiftIds.push(id);
+      }
+      renderGifts();
+      renderBudget();
+    }
+
+    function clearPickedGifts() {
+      pickedGiftIds = [];
+      renderGifts();
+      renderBudget();
+    }
+
+    function renderGifts() {
+      const recipient = document.getElementById('giftRecipient').value;
+      const budget = document.getElementById('giftBudget').value;
+
+      const filtered = giftIdeas.filter(g => {
+        const matchRec = recipient === 'all' || g.recipient === recipient;
+        let matchBud = true;
+        if (budget === '50000') matchBud = g.price <= 50000;
+        else if (budget === '100000') matchBud = g.price <= 100000;
+        else if (budget === 'above100000') matchBud = g.price > 100000;
+        return matchRec && matchBud;
+      });
+
+      const listEl = document.getElementById('giftList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:16px;">Энэ шүүлтүүрт тохирох бэлгийн санаа одоогоор алга байна.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(g => {
+        const isPicked = pickedGiftIds.includes(g.id);
+        return `
+          <div class="gift-item">
+            <div class="gift-info">
+              <b>${g.name}</b>
+              <small>Хэнд: ${g.recipient}</small>
+            </div>
+            <div class="gift-right">
+              <span class="gift-price">${formatMNT(g.price)}</span>
+              <button type="button" class="btn-pick ${isPicked ? 'picked' : ''}" onclick="toggleGiftPick(${g.id})">
+                ${isPicked ? '✓ Сонгосон' : '+ Сонгох'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderGifts();
+    renderBudget();
+
+    // Улаанбаатарын шинэ жилийн дэлгүүрүүд
+    const storesData = [
+      {
+        name: 'PARTY SHOP Mongolia',
+        location: 'Хан-Уул дүүрэг, 120 мянгат',
+        desc: 'Төрөл бүрийн баярын чимэглэл, бөмбөлөг, салют, баярын хэрэгсэл.',
+        meta: 'Да–Бя: 10:00–20:00, Ня: 10:00–18:00 | Утас: 7012 8857'
+      },
+      {
+        name: 'ЧИМЭГЛЭЛ ТӨВ',
+        location: 'Сүхбаатар дүүрэг, 5-р хороо',
+        desc: 'Гацуур, цэцэг болон эвент чимэглэлийн бараанууд.',
+        meta: 'Да–Бя: 10:00–19:00 | Утас: 8094 2054'
+      },
+      {
+        name: 'Emart - Chinggis болон E-mart Khan-Uul',
+        location: 'Баянзүрх дүүрэг, 3-р хороо & Хан-Уул дүүрэг, 15-р хороо',
+        desc: 'Гацуур мод, гирлянд, бэлгийн багц, баярын ширээний хүнс зэргийг нэг дороос.',
+        meta: 'Өдөр бүр: 09:00–22:00 | Утас: 7611 0101'
+      },
+      {
+        name: 'Улсын Их Дэлгүүр болон Nomin Department Store',
+        location: 'Чингэлтэй дүүрэг, 3-р хороо & Баянгол дүүрэг, 14-р хороо',
+        desc: 'Бэлгийн сонголт, чимэглэл, баярын хувцас болон хүнс.',
+        meta: 'Улсын Их Дэлгүүр: Да–Бя 09:00–22:00, Ня 09:00–21:00'
+      },
+      {
+        name: 'Miniso Mongolia',
+        location: 'Баянзүрх дүүрэг, 25-р хороо',
+        desc: 'Хөөрхөн, боломжийн үнэтэй шинэ жилийн жижиг бэлэг, зөөлөн тоглоом, чимэглэлүүд.',
+        meta: 'Ажлын өдрүүд: 10:00–21:00, Амралтын өдрүүд: 11:00–21:00'
+      }
+    ];
+
+    function renderStores() {
+      const q = document.getElementById('storeSearchInput').value.trim().toLowerCase();
+      const filtered = storesData.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.location.toLowerCase().includes(q) ||
+        s.desc.toLowerCase().includes(q)
+      );
+
+      const listEl = document.getElementById('storeList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:16px;">Хайлтад тохирох дэлгүүр олдсонгүй.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(s => `
+        <div class="store-card">
+          <div class="store-name">🏬 ${s.name}</div>
+          <div class="store-loc">📍 ${s.location}</div>
+          <div class="store-desc">${s.desc}</div>
+          <div class="store-meta">🕒 ${s.meta}</div>
+        </div>
+      `).join('');
+    }
+
+    renderStores();
+
+    // Шинэ жилийн киноны санал & санамсаргүй сонгогч
+    const moviesData = [
+      { title: 'Home Alone (1990) & Home Alone 2 (1992)', category: 'comedy', label: 'Инээдмийн / Сонгодог', desc: 'Шинэ жилийн хамгийн танил, хөгжилтэй инээдмийн сонгодог бүтээл.' },
+      { title: 'The Polar Express (2004)', category: 'family', label: 'Гэр бүлийн / Хүүхэлдэй', desc: 'Хойд туйл руу хөдөлж буй шидэт галт тэрэгний аялал; цас, гэрэл, баярын уур амьсгал маш хүчтэй гардаг.' },
+      { title: 'Elf (2003)', category: 'comedy', label: 'Инээдмийн / Гэр бүлийн', desc: 'Сантагийн туслах эльф Нью-Йорк хотод ирж шинэ жилийн уур амьсгалыг хэрхэн сэргээж буй тухай хөнгөн инээдмийн кино.' },
+      { title: 'How the Grinch Stole Christmas (2000)', category: 'comedy', label: 'Инээдмийн / Гэр бүлийн', desc: 'Шинэ жилийн баярт дургүй Гринч баярыг хулгайлах гэж оролдох ч хайр, нөхөрлөлийн жинхэнэ утгыг ойлгодог түүх.' },
+      { title: 'Arthur Christmas (2011)', category: 'family', label: 'Гэр бүлийн / Хүүхэлдэй', desc: 'Санта Клаус хэрхэн нэг шөнийн дотор дэлхийн бүх хүүхдэд бэлэг хүргэдгийг технологитой хослуулан харуулсан хүүхэлдэй.' },
+      { title: 'Klaus (2019)', category: 'family', label: 'Гэр бүлийн / Хүүхэлдэй', desc: 'Шинэ жилийн домог, бэлэг өгөх уламжлал хэрхэн эхэлснийг сэтгэл хөдлөлтэйгөөр өгүүлсэн хүүхэлдэйн бүтээл.' },
+      { title: 'Love Actually (2003)', category: 'romance', label: 'Романтик / Дулаан', desc: 'Лондон хотод шинэ жилийн өмнөхөн өрнөх олон хүний хайр дурлал, гэр бүл, нөхөрлөлийн сүлэлдсэн түүхүүд.' },
+      { title: 'The Holiday (2006)', category: 'romance', label: 'Романтик / Дулаан', desc: 'Амралтын өдрүүдээр гэрээ солилцсон хоёр эмэгтэйн шинэ эхлэл, хайр дурлалын тухай дулаахан кино.' },
+      { title: 'Last Christmas (2019)', category: 'romance', label: 'Романтик / Дулаан', desc: 'Жорж Майклын дуунууд болон шинэ жилийн чимэглэл дунд өрнөх гэгээлэг, дулаахан түүх.' },
+      { title: "New Year's Eve (2011)", category: 'newyear', label: 'Он солигдох шөнө', desc: 'Шинэ жилийн шөнө Нью-Йорк хотод тохиолдох олон хүний хувь заяа, шинэ боломж, баярын уур амьсгал.' },
+      { title: 'When Harry Met Sally... (1989)', category: 'newyear', label: 'Он солигдох шөнө / Романтик', desc: 'Нөхөрлөл хэрхэн хайр болж хувирахыг харуулдаг сонгодог киноны шинэ жилийн хэсэг хамгийн алдартай.' }
+    ];
+
+    function getFilteredMovies() {
+      const cat = document.getElementById('movieCategory').value;
+      return cat === 'all' ? moviesData : moviesData.filter(m => m.category === cat);
+    }
+
+    function renderMovies() {
+      const filtered = getFilteredMovies();
+      const listEl = document.getElementById('movieList');
+      listEl.innerHTML = filtered.map(m => `
+        <div class="movie-card">
+          <div class="movie-title">🎥 ${m.title}</div>
+          <div class="movie-genre">${m.label}</div>
+          <div class="movie-desc">${m.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function pickRandomMovie() {
+      const filtered = getFilteredMovies();
+      if (filtered.length === 0) return;
+      const chosen = filtered[Math.floor(Math.random() * filtered.length)];
+      document.getElementById('pickedMovieTitle').textContent = `🎥 ${chosen.title}`;
+      document.getElementById('pickedMovieGenre').textContent = chosen.label;
+      document.getElementById('pickedMovieDesc').textContent = chosen.desc;
+      document.getElementById('pickedMovieBox').classList.add('show');
+
+      launchFirework(canvas.width * 0.5, canvas.height * 0.28);
+    }
+
+    renderMovies();
+
+    // Утасны дугаараар мэндчилгээ илгээх & хайх (Supabase онлайн санд бэлэн суурь)
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+    const SUPABASE_TABLE = 'wishes_2027';
+
+    let sessionWishes = [];
+
+    document.getElementById('wishTargetPhone').addEventListener('input', (e) => {
+      e.target.value = cleanMnPhone(e.target.value);
+    });
+    document.getElementById('wishSearchPhone').addEventListener('input', (e) => {
+      e.target.value = cleanMnPhone(e.target.value);
+    });
+
+    function hasCloudConfig() {
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    }
+
+    function escapeText(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function saveWishRemote(record) {
+      if (!hasCloudConfig()) {
+        sessionWishes.push(record);
+        return { mode: 'session' };
+      }
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(record)
+      });
+      if (!res.ok) throw new Error('Онлайн сан руу хадгалахад алдаа гарлаа.');
+      return { mode: 'cloud' };
+    }
+
+    async function fetchWishesRemote(phone) {
+      if (!hasCloudConfig()) {
+        return sessionWishes.filter(w => w.phone === phone);
+      }
+      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?phone=eq.${encodeURIComponent(phone)}&order=created_at.desc`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error('Онлайн сангаас хайхад алдаа гарлаа.');
+      return await res.json();
+    }
+
+    function renderWishResults(phone, items) {
+      const listEl = document.getElementById('wishList');
+      if (!items || items.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:14px;">${escapeText(phone)} дугаар дээр мэндчилгээ олдсонгүй.</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map(item => `
+        <div class="wish-card">
+          <div class="wish-top">
+            <span>📞 ${escapeText(item.phone)} • ✍️ ${escapeText(item.sender || 'Нэргүй')}</span>
+            <span>${escapeText(item.time_label || '')}</span>
+          </div>
+          <div class="wish-body">${escapeText(item.message)}</div>
+        </div>
+      `).join('');
+    }
+
+    async function submitWish() {
+      const phoneEl = document.getElementById('wishTargetPhone');
+      const senderEl = document.getElementById('wishSender');
+      const msgEl = document.getElementById('wishMessage');
+
+      const phone = cleanMnPhone(phoneEl.value);
+      const sender = senderEl.value.trim() || 'Нэргүй';
+      const message = msgEl.value.trim();
+
+      if (!isValidMnPhone(phone)) {
+        alert('Монголын 8 оронтой утасны дугаар (жишээ нь: 99112233) зөв оруулна уу!');
+        phoneEl.focus();
+        return;
+      }
+      if (!message) {
+        alert('Мэндчилгээний үгээ бичнэ үү!');
+        msgEl.focus();
+        return;
+      }
+
+      const nowTime = new Date().toLocaleString('mn-MN', {
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const record = {
+        phone,
+        sender,
+        message,
+        time_label: nowTime
+      };
+
+      try {
+        const result = await saveWishRemote(record);
+        msgEl.value = '';
+        if (result.mode === 'cloud') {
+          alert(`${phone} дугаарт мэндчилгээ онлайн санд амжилттай хадгалагдлаа! 🎄`);
+        } else {
+          alert(`${phone} дугаарт мэндчилгээ энэ хуудасны санах ойд хадгалагдлаа.`);
+        }
+        const currentSearch = cleanMnPhone(document.getElementById('wishSearchPhone').value);
+        if (currentSearch === phone) {
+          await searchWishesByPhone();
+        }
+      } catch (err) {
+        alert(err.message || 'Алдаа гарлаа.');
+      }
+    }
+
+    async function searchWishesByPhone() {
+      const q = cleanMnPhone(document.getElementById('wishSearchPhone').value);
+      if (!isValidMnPhone(q)) {
+        alert('Хайх 8 оронтой дугаараа зөв оруулна уу!');
+        return;
+      }
+      try {
+        const items = await fetchWishesRemote(q);
+        renderWishResults(q, items);
+      } catch (err) {
+        alert(err.message || 'Хайхад алдаа гарлаа.');
+      }
+    }
+
+    // 2027 оны Хүслийн бамбар / Хөвөгч хүсэл (storage болон файл шаардахгүй)
+    function spawnLanternElement(text) {
+      const sky = document.getElementById('wishSky');
+      const el = document.createElement('div');
+      el.className = 'floating-lantern';
+
+      const leftPct = 14 + Math.random() * 72;
+      const duration = (6.8 + Math.random() * 2.8).toFixed(1) + 's';
+      const sway = (12 + Math.random() * 20).toFixed(0) + 'px';
+
+      el.style.left = leftPct + '%';
+      el.style.setProperty('--dur', duration);
+      el.style.setProperty('--sway', sway);
+      el.textContent = text;
+
+      sky.appendChild(el);
+
+      const xPx = (window.innerWidth * leftPct) / 100;
+      setTimeout(() => {
+        launchFirework(xPx, window.innerHeight * 0.24);
+      }, 2600);
+
+      setTimeout(() => {
+        el.remove();
+      }, parseFloat(duration) * 1000 + 200);
+    }
+
+    function launchPresetLantern(text) {
+      spawnLanternElement(text);
+    }
+
+    function launchWishLantern() {
+      const input = document.getElementById('lanternInput');
+      const text = input.value.trim();
+      if (!text) {
+        alert('2027 ондоо зориулсан хүслээ бичнэ үү!');
+        input.focus();
+        return;
+      }
+      spawnLanternElement(text);
+      input.value = '';
+    }
+  </script>
+</body>
+</html>
